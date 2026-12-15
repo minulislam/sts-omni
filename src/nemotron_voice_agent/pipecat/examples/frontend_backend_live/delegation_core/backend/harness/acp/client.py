@@ -135,7 +135,11 @@ class _Client:
         session = self.owner.sessions.get(session_id)
         if session is None or session.cancelled:
             return RequestPermissionResponse(outcome=DeniedOutcome(outcome="cancelled"))
-        choice = self.owner.permission.choose([(option.option_id, str(option.kind)) for option in options])
+        ask = getattr(self.owner.permission, "request", None)
+        if ask is not None:
+            choice = await ask(options, session_id, tool_call)
+        else:
+            choice = self.owner.permission.choose([(option.option_id, str(option.kind)) for option in options])
         logger.info(f"harness.permission session={session_id} answer={choice or 'cancelled'}")
         if choice is None:
             return RequestPermissionResponse(outcome=DeniedOutcome(outcome="cancelled"))

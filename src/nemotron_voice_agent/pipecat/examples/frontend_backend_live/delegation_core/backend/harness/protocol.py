@@ -504,7 +504,7 @@ class Runtime(Protocol):
 
 
 class PermissionAnswer(Protocol):
-    """The answer to an agent's permission request (``backend.harness.permission``); no approval is surfaced."""
+    """The synchronous fallback for an agent's permission request (``backend.harness.permission``)."""
 
     def choose(self, options: list[tuple[str, str]]) -> str | None:
         """Return the id of the option to answer with, from ``(option_id, kind)`` pairs; ``None`` answers cancelled."""
@@ -525,5 +525,10 @@ PERMISSIONS: Mapping[str, Loader] = {
         import_module(
             "nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core.backend.harness.permissions"
         ).Reject
+    ),
+    "browser": lambda: (
+        import_module(
+            "nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core.backend.harness.permissions"
+        ).BrowserPermission
     ),
 }

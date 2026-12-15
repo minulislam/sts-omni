@@ -56,9 +56,15 @@ config:
       result_format: speak_display
     backend:
       adapter: harness
+      harness:
+        agent: hermes
+        command: [hermes, acp]
+        permission: reject
+        runtime_label: hermes
+        pass_env: [PATH, LANG, LC_ALL, TZ, HERMES_HOME]
 ```
 
-The shipped `core.backend.harness` block starts `hermes acp`. Put `hermes` on the server's `PATH` or set `core.backend.harness.command` to the full command. Export `HERMES_HOME` in the server environment if you use a custom location. To pass other environment variables, add their names to `core.backend.harness.pass_env`.
+The registry's `core.backend.harness` block configures `kimi acp` for the `sts-omni` profile, so override `agent`, `command`, `permission`, `runtime_label`, and `pass_env` as shown to run Hermes. Put `hermes` on the server's `PATH` or set `core.backend.harness.command` to the full command. Export `HERMES_HOME` in the server environment if you use a custom location. To pass other environment variables, add their names to `core.backend.harness.pass_env`.
 
 ## Connect over WebSocket
 
@@ -73,6 +79,7 @@ config:
       adapter: harness
       harness:
         agent: hermes
+        permission: reject
         transport: websocket
         url: ws://hermes.internal:8790/acp
         work_root: /var/lib/delegation-core/harness
@@ -101,9 +108,37 @@ The repository UI bot uses its own `ui_bot.core` settings. To use the harness th
 
 ## Connect Another ACP Agent
 
-Set `core.backend.harness.agent: acp` and supply its `command` for stdio or its `url` for WebSocket. The plain ACP adapter includes instructions in the first prompt. Your agent needs to accept an HTTP MCP server and its authorization header in `session/new`, list its tools before the first prompt, and use its own model credentials. Core declines ACP permission requests. Configure the agent to call the bridge without prompting for permission.
+Set `core.backend.harness.agent: acp` and supply its `command` for stdio or its `url` for WebSocket. The plain ACP adapter includes instructions in the first prompt. Your agent needs to accept an HTTP MCP server and its authorization header in `session/new`, list its tools before the first prompt, and use its own model credentials. The harness schema defaults `permission` to `reject`, which declines every ACP permission request. The registry's `core.backend.harness` block sets `permission: browser` to ask the authenticated browser instead. With `reject`, configure the agent to call the bridge without prompting for permission.
 
 An agent with custom instruction files, tool events, or terminal outcomes can subclass [`AcpAgent`](../../src/nemotron_voice_agent/pipecat/examples/frontend_backend_live/delegation_core/backend/harness/acp/agent.py). Register it in [`AGENTS`](../../src/nemotron_voice_agent/pipecat/examples/frontend_backend_live/delegation_core/backend/harness/acp/agents.py) and select it through `core.backend.harness.agent`.
+
+### Connect Kimi Code
+
+You can run [Kimi Code](https://www.kimi.com/code/docs/en/kimi-code-cli/reference/kimi-acp.html) as the backend agent through the generic ACP adapter (`agent: acp`) over standard input and output (stdio). Install the Kimi Code CLI on the Voice Agent server and sign in with its own credentials. The `kimi acp` command keeps stdout reserved for ACP messages, writes logs to stderr, and forwards the HTTP Model Context Protocol (MCP) bridge that Live supplies in `session/new`.
+
+Merge the following excerpt into the `config` block of `pipecat.examples.frontend-backend-live` in [`examples_registry.yaml`](../../examples_registry.yaml), and then restart the app.
+
+```yaml
+config:
+  core:
+    backend:
+      adapter: harness
+      harness:
+        agent: acp
+        command: [kimi, acp]
+        permission: browser
+        runtime_label: kimi-code
+        pass_env: [PATH, LANG, LC_ALL, TZ, KIMI_CODE_HOME]
+```
+
+The registry's `core.backend.harness` block contains this configuration. The `sts-omni` Compose recipe activates it by setting `STS_OMNI_CLIENT=true`; for other recipes, set `core.backend.adapter: harness` to opt in. Set `KIMI_CODE_HOME` to a persistent directory so Kimi Code keeps its login and settings across restarts. In the `sts-omni` Compose recipe, `KIMI_CODE_HOME` is `/data/kimi-code` in the `kimi-code-home` named volume. Add any other environment variable names that Kimi Code needs, such as a model API key variable, to `pass_env` or `env`.
+
+Choose how to handle Kimi Code permission requests with `core.backend.harness.permission`:
+
+- **`browser` (shipped Kimi harness default, active in `sts-omni`):** Sends each permission request to the authenticated browser through the single-user [`BrowserPermissionBroker`](../../src/nemotron_voice_agent/core/permission_broker.py). The server never auto-approves requests, accepts only option IDs that Kimi Code offered, and denies unanswered requests after 120 s. Use this mode only for a trusted single-user deployment with an approval interface such as `/sts-omni`. Refer to [Browser Tool Permissions](use-live-gateway.md#browser-tool-permissions).
+- **`reject`:** Declines every ACP permission request without prompting. Use this mode for unattended deployments, and configure Kimi Code in its own settings so that bridged MCP tool calls do not prompt for approval.
+
+Do not grant broad shell or file permissions to the voice agent. This backend works with both the default `cascade` frontend and the experimental `minicpm` frontend. With `minicpm`, the MiniCPM-o chat session speaks deterministic acknowledgement, progress, and completion summaries rather than raw Kimi Code output. Kimi Code runs its own model and tools, so review its output limits, reasoning settings, and tool policy in your Kimi Code configuration.
 
 ## Limits
 

@@ -14,6 +14,7 @@ Choose credentials for your recipe:
 | Server (`<example>/server`) | `NVIDIA_API_KEY` with [NGC access](https://docs.nvidia.com/ngc/ngc-overview/index.html#registering-activating-ngc-account) | Required |
 | Single-GPU (`<example>/single-gpu`) | [Hugging Face token](https://huggingface.co/docs/hub/en/security-tokens) (`HF_TOKEN`) | Not required |
 | Dynamo (`<example>/dynamo`) | `NVIDIA_API_KEY` with NGC access for the speech NIMs **and** `HF_TOKEN` for the Lightning weights | Required |
+| STS Omni (`sts-omni`) | `LIVE_API_TOKEN` and `MODEL_HOST_PATH` (local MiniCPM-o 4.5 weights directory), plus Kimi Code login provisioned by you | Not required |
 
 Single-GPU recipes also need NVIDIA driver 580.x or newer for NeMo-Speech.cpp. To download speech weights, install Python 3 and either the Hugging Face `hf` CLI or `uvx`. For the Generic Assistant, the script uses `curl` or `wget` to download the voice activity detection (VAD) model converter. To run the converter, install `uv` or make `gguf==0.19.0` and `numpy==2.2.6` available to `python3`.
 
@@ -30,8 +31,9 @@ Choose a profile from the following table. Each linked example lists its default
 | [Omni Assistant](../src/nemotron_voice_agent/pipecat/examples/omni_assistant/README.md) | `omni-assistant` | `omni-assistant/server` | `omni-assistant/single-gpu` | — |
 | [Omni Assistant Subagents](../src/nemotron_voice_agent/pipecat/examples/omni_assistant_subagents/README.md) | `omni-assistant-subagents` | `omni-assistant-subagents/server` | `omni-assistant-subagents/single-gpu` (workstation or DGX Spark only) | — |
 | [Frontend/Backend Live](../src/nemotron_voice_agent/pipecat/examples/frontend_backend_live/README.md) | `frontend-backend-live` | `frontend-backend-live/server` (three GPUs for the stock recipe) | `frontend-backend-live/single-gpu` | — |
+| [STS Omni Voice Coding](../src/nemotron_voice_agent/pipecat/examples/frontend_backend_live/README.md#run-the-sts-omni-voice-coding-recipe) | — | — | `sts-omni` (experimental MiniCPM-o 4.5 + Kimi Code) | — |
 
-Single-GPU profiles support compatible workstations and DGX Spark. For Jetson Thor, follow the [Jetson Thor guide](03-jetson-thor.md); Omni Assistant Subagents is Cloud only on Thor. For the four-GPU `generic-assistant/server-perf` load test, follow the [scaling benchmark](../benchmarking_tools/scaling-perf/README.md#reproducing-the-recommended-scaling-setup) instead of the browser procedure.
+Single-GPU profiles support compatible workstations and DGX Spark. For Jetson Thor, follow the [Jetson Thor guide](03-jetson-thor.md); Omni Assistant Subagents is Cloud only on Thor. The experimental `sts-omni` recipe starts MiniCPM-o 4.5, Kimi Code, and the `/sts-omni` browser client instead of the Bluebird Cafe UI. Real-time support on DGX Spark (GB10) is unverified and pending actual hardware benchmarking. For the four-GPU `generic-assistant/server-perf` load test, follow the [scaling benchmark](../benchmarking_tools/scaling-perf/README.md#reproducing-the-recommended-scaling-setup) instead of the browser procedure.
 
 ### Deployment Steps
 

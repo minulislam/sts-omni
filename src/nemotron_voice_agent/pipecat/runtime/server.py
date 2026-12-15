@@ -54,7 +54,7 @@ from types import SimpleNamespace
 from typing import Annotated
 
 import uvicorn
-from fastapi import BackgroundTasks, FastAPI, File, Form, Query, Request, UploadFile, WebSocket
+from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Query, Request, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from loguru import logger
@@ -705,6 +705,27 @@ def _mount_live(app: FastAPI) -> None:
     )
 
 
+def _mount_sts_omni_client(app: FastAPI) -> None:
+    """Serve the direct MiniCPM-o client's three explicit assets when its Compose profile enables them."""
+    if not parse_env_bool("STS_OMNI_CLIENT"):
+        return
+    directory = Path(__file__).resolve().parents[4] / "clients" / "sts-omni"
+    assets = {name: directory / name for name in ("index.html", "app.js", "style.css")}
+    missing = [name for name, path in assets.items() if not path.is_file()]
+    if missing:
+        raise RuntimeError(f"STS Omni client assets are missing: {', '.join(missing)}")
+
+    @app.get("/sts-omni", include_in_schema=False)
+    async def client_page():
+        return FileResponse(assets["index.html"])
+
+    @app.get("/sts-omni/{asset}", include_in_schema=False)
+    async def client_asset(asset: str):
+        if asset not in {"app.js", "style.css"}:
+            raise HTTPException(404, "Not Found")
+        return FileResponse(assets[asset])
+
+
 def create_app(host: str = "localhost", prompt_file: str = "") -> FastAPI:
     """Build and return the FastAPI application with all routes."""
     if prompt_file:
@@ -739,6 +760,7 @@ def create_app(host: str = "localhost", prompt_file: str = "") -> FastAPI:
 
     # ---- Live session protocol (/v1/live) ----
     _mount_live(app)
+    _mount_sts_omni_client(app)
 
     def _resolve_example(config: dict) -> dict:
         """Return the active registry entry. ``examples_registry.find()`` honors any selection lock."""

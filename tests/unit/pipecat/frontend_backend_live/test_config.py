@@ -26,13 +26,14 @@ def example(**cascade) -> dict:
 
 def cascade_of(config: ExampleConfig, label: str = "delegation_core") -> LiveConfig:
     """Parse the cascade's settings as the root does, with the core's display label handed in."""
-    return LiveConfig.model_validate({**config.frontend.block, "display_label": label})
+    return LiveConfig.model_validate({**config.frontend.blocks["cascade"], "display_label": label})
 
 
 class ConfigTests(unittest.TestCase):
     def test_the_shipped_settings_agree_with_the_core_and_the_schema(self):
         config = ExampleConfig.model_validate(EXAMPLE_SETTINGS)
-        self.assertEqual((config.frontend.adapter, list(config.frontend.blocks)), ("cascade", ["cascade"]))
+        self.assertEqual(config.frontend.adapter, "cascade")
+        self.assertEqual(list(config.frontend.blocks), ["cascade", "minicpm"])
         cascade = cascade_of(config)
         self.assertEqual(cascade.style_of("a-model-not-listed"), "json")
         deadline = CoreSettings.parse(config.core, CORE_TEXTS).delegation.client_tool_timeout_seconds

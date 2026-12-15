@@ -45,6 +45,7 @@ name: nemotron-voice-agent
 #   docker compose --profile omni-assistant-subagents/single-gpu up
 #   docker compose --profile frontend-backend-live/server up
 #   docker compose --profile frontend-backend-live/single-gpu up
+#   docker compose --profile sts-omni up    Direct MiniCPM-o 4.5 + Kimi Code ACP
 #   docker compose --profile generic-assistant-livekit/server up
 #   docker compose --profile generic-assistant-livekit/single-gpu up
 #
@@ -62,3 +63,4 @@ name: nemotron-voice-agent
 include:
   - path: docker/pipecat/docker-compose.yaml
   - path: docker/livekit/docker-compose.yaml
+  - path: deploy/minicpm-o/compose.yaml

@@ -124,16 +124,21 @@ pipecat:
             slot: llm
             talker_style:
               nemotron-lightning: json
+          minicpm:
+            base_url: http://minicpm-o:8006
+            model: MiniCPM-o-4.5-Realtime
+            api_key_env: null
         core:
           backend:
             adapter: llm
             slot: thinker-llm
             prompt: generic
             harness:
-              agent: hermes
-              command: [hermes, acp]
-              pass_env: [PATH, LANG, LC_ALL, TZ, HERMES_HOME]
-              runtime_label: hermes
+              agent: acp
+              command: [kimi, acp]
+              pass_env: [PATH, LANG, LC_ALL, TZ, KIMI_CODE_HOME]
+              runtime_label: kimi-code
+              permission: browser
         ui_bot:
           channel: cafe
           core:

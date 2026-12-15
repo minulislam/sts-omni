@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12, <3.14"
 resolution-markers = [
     "python_full_version >= '3.13' and sys_platform == 'win32'",
@@ -1967,10 +1967,12 @@ wheels = [
 name = "nemotron-voice-agent"
 version = "2.4.0"
 source = { editable = "." }
+default-groups = ["dev", "harness", "livekit", "pipecat"]
 dependencies = [
     { name = "loguru" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
+    { name = "websockets" },
 ]
 
 [package.dev-dependencies]
@@ -2017,6 +2019,7 @@ requires-dist = [
     { name = "loguru", specifier = ">=0.7.3" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
     { name = "pyyaml", specifier = ">=6.0.3" },
+    { name = "websockets", specifier = ">=14.0" },
 ]
 
 [package.metadata.requires-dev]

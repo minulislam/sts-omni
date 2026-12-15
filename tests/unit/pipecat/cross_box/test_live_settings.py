@@ -95,4 +95,8 @@ class ComposeTests(unittest.TestCase):
             # A mapping's keys, or a list's NAME=value and NAME items.
             names = {str(item).split("=", 1)[0] for item in service.get("environment") or ()}
             with self.subTest(service=name):
+                if name == "sts-omni":
+                    # The direct voice recipe intentionally serves Live only with its required bearer token.
+                    self.assertEqual(names & {"LIVE_ENABLED", "LIVE_API_TOKEN"}, {"LIVE_API_TOKEN"})
+                    continue
                 self.assertEqual(names & {"LIVE_ENABLED", "LIVE_API_TOKEN"}, set())

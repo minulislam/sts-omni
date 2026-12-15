@@ -11,6 +11,8 @@ clients/livekit/dist
 .pytest_cache/
 .ruff_cache/
 .certs/
+deploy/minicpm-o/certs/
+deploy/minicpm-o/data/
 models/
 nim_cache/
 asr_cache/

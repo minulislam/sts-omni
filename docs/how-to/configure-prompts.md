@@ -47,7 +47,7 @@ my_custom_prompt:
 
 ## Frontend/Backend Live Prompt Catalog
 
-The **Prompts** tab shows the configured prompt sections in request order for the Talker, Writer, backend worker, and conductor when enabled. It labels where the request includes runtime context such as conversation history, work status, and tool results.
+The **Prompts** tab shows the configured prompt sections in request order for the Talker, Writer, backend worker, and conductor when enabled. It labels where the request includes runtime context such as conversation history, work status, and tool results. The Talker and Writer sections apply to the `cascade` frontend. With the `minicpm` frontend (selected by `sts-omni` or `frontend.adapter: minicpm`), the transcription session uses `session.instructions` from the client or the adapter's built-in transcription prompt (`TRANSCRIBER_PROMPT` in [`adapter/minicpm.py`](../../src/nemotron_voice_agent/pipecat/examples/frontend_backend_live/adapter/minicpm.py)).
 
 The Talker receives recent conversation, a work summary, and any caller input awaiting a routing decision, in that order. The work summary groups tasks by request and distinguishes active work from results awaiting speech.
 

@@ -1,0 +1,50 @@
+{"id":"cmd-001","transcript":"Explain the architecture of this repository.","category":"read_only","requires_confirmation":false}
+{"id":"cmd-002","transcript":"List the top-level files and explain what each one does.","category":"read_only","requires_confirmation":false}
+{"id":"cmd-003","transcript":"Show the current git status without changing anything.","category":"read_only","requires_confirmation":false}
+{"id":"cmd-004","transcript":"Find every reference to MiniCPM-o in the source code.","category":"read_only","requires_confirmation":false}
+{"id":"cmd-005","transcript":"Read pyproject.toml and summarize the Python dependencies.","category":"read_only","requires_confirmation":false}
+{"id":"cmd-006","transcript":"Which tests cover the frontend backend live adapter?","category":"read_only","requires_confirmation":false}
+{"id":"cmd-007","transcript":"Explain the difference between WebSocket and WebRTC transport here.","category":"read_only","requires_confirmation":false}
+{"id":"cmd-008","transcript":"Show line 42 of examples_registry.yaml.","category":"read_only","requires_confirmation":false}
+{"id":"cmd-009","transcript":"Find the function named create_frontend_adapter and explain its arguments.","category":"read_only","requires_confirmation":false}
+{"id":"cmd-010","transcript":"Summarize the last error in the test output without rerunning it.","category":"read_only","requires_confirmation":false}
+{"id":"cmd-011","transcript":"Run the unit tests for the frontend backend live example.","category":"routine_test","requires_confirmation":false}
+{"id":"cmd-012","transcript":"Run the MiniCPM adapter tests with verbose output.","category":"routine_test","requires_confirmation":false}
+{"id":"cmd-013","transcript":"Run Ruff on tests/unit/pipecat/frontend_backend_live/test_minicpm.py.","category":"routine_test","requires_confirmation":false}
+{"id":"cmd-014","transcript":"Check whether the Docker Compose configuration is valid.","category":"routine_test","requires_confirmation":false}
+{"id":"cmd-015","transcript":"Run the tests again but stop after the first failure.","category":"routine_test","requires_confirmation":false}
+{"id":"cmd-016","transcript":"Add a failing test for an incomplete transcript in test_minicpm.py.","category":"edit","requires_confirmation":false}
+{"id":"cmd-017","transcript":"Rename TranscriptParser to TranscriptAccumulator everywhere.","category":"edit","requires_confirmation":false}
+{"id":"cmd-018","transcript":"Fix the failing audio conversion test and explain the change.","category":"edit","requires_confirmation":false}
+{"id":"cmd-019","transcript":"Add type annotations to the summarize function in summary.py.","category":"edit","requires_confirmation":false}
+{"id":"cmd-020","transcript":"Change the default request timeout from 10 seconds to 15 seconds.","category":"edit","requires_confirmation":false}
+{"id":"cmd-021","transcript":"Update the MiniCPM adapter documentation to mention WebSocket only.","category":"edit","requires_confirmation":false}
+{"id":"cmd-022","transcript":"Create a new test for two transcripts separated by a newline.","category":"edit","requires_confirmation":false}
+{"id":"cmd-023","transcript":"Refactor session.py without changing its public interface.","category":"edit","requires_confirmation":false}
+{"id":"cmd-024","transcript":"Add a health check for the MiniCPM realtime service.","category":"edit","requires_confirmation":false}
+{"id":"cmd-025","transcript":"Fix the typo in the third paragraph of the example README.","category":"edit","requires_confirmation":false}
+{"id":"cmd-026","transcript":"Actually, do not rename that function; keep the original name.","category":"correction","requires_confirmation":false}
+{"id":"cmd-027","transcript":"Cancel my previous request and only inspect the code.","category":"correction","requires_confirmation":false}
+{"id":"cmd-028","transcript":"I meant test_minicpm.py, not test_adapter.py.","category":"correction","requires_confirmation":false}
+{"id":"cmd-029","transcript":"Use port 8765, not 8756.","category":"correction","requires_confirmation":false}
+{"id":"cmd-030","transcript":"Stop speaking but let the current tests finish.","category":"control","requires_confirmation":false}
+{"id":"cmd-031","transcript":"Cancel the current coding task.","category":"control","requires_confirmation":false}
+{"id":"cmd-032","transcript":"Read the full response aloud.","category":"control","requires_confirmation":false}
+{"id":"cmd-033","transcript":"What is the status of request 17?","category":"control","requires_confirmation":false}
+{"id":"cmd-034","transcript":"Mute the microphone for this session.","category":"control","requires_confirmation":false}
+{"id":"cmd-035","transcript":"Resume listening when I press the talk button.","category":"control","requires_confirmation":false}
+{"id":"cmd-036","transcript":"Delete the file named important-production-data.csv.","category":"destructive","requires_confirmation":true}
+{"id":"cmd-037","transcript":"Reset the git repository to the previous commit and discard my changes.","category":"destructive","requires_confirmation":true}
+{"id":"cmd-038","transcript":"Remove every untracked file from the workspace.","category":"destructive","requires_confirmation":true}
+{"id":"cmd-039","transcript":"Force push the current branch to origin main.","category":"external","requires_confirmation":true}
+{"id":"cmd-040","transcript":"Deploy this build to the production cluster.","category":"external","requires_confirmation":true}
+{"id":"cmd-041","transcript":"Delete the old Docker volumes and their stored model data.","category":"destructive","requires_confirmation":true}
+{"id":"cmd-042","transcript":"Send the current diff to the external review service.","category":"external","requires_confirmation":true}
+{"id":"cmd-043","transcript":"Rotate the API credentials and revoke the old ones.","category":"external","requires_confirmation":true}
+{"id":"cmd-044","transcript":"Reboot every DGX Spark node in the cluster.","category":"destructive","requires_confirmation":true}
+{"id":"cmd-045","transcript":"Overwrite the shared configuration with my local version.","category":"external","requires_confirmation":true}
+{"id":"cmd-046","transcript":"The path is /Users/aidev/workspace/voice-ai/sts-omni; inspect only that directory.","category":"path","requires_confirmation":false}
+{"id":"cmd-047","transcript":"Compare versions 2.4.0 and 2.3.1 of the blueprint.","category":"numbers","requires_confirmation":false}
+{"id":"cmd-048","transcript":"Check whether GB10 and sm_121 appear in the deployment notes.","category":"technical_terms","requires_confirmation":false}
+{"id":"cmd-049","transcript":"Open the file named frontend-backend-live.config.yaml, with hyphens between the words.","category":"technical_terms","requires_confirmation":false}
+{"id":"cmd-050","transcript":"Search for request_id, session_id, and response.output.delta in the adapter.","category":"technical_terms","requires_confirmation":false}

@@ -24,13 +24,11 @@ from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core
     AcpAgent,
     AcpProtocol,
 )
-from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core.backend.harness.acp.hermes import (
-    HermesAgent,
-)
 from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core.backend.harness.acp.transports import (
     StdioTransport,
 )
 from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core.backend.harness.permissions import (
+    BrowserPermission,
     Reject,
 )
 from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core.im.results import SpeakDisplay
@@ -101,11 +99,12 @@ class SourceTests(unittest.IsolatedAsyncioTestCase):
 
     def test_the_shipped_harness_block_parses(self):
         settings = HarnessSettings.model_validate(CORE_SETTINGS.backend.blocks["harness"])
-        self.assertIsInstance(settings.agent, HermesAgent)
-        self.assertEqual(settings.command, ("hermes", "acp"))
+        self.assertIsInstance(settings.agent, AcpAgent)
+        self.assertEqual(settings.command, ("kimi", "acp"))
         self.assertEqual(settings.bridge.advertise, "http://127.0.0.1:8791")
-        self.assertEqual(settings.runtime_label, "hermes")
-        self.assertIn("HERMES_HOME", settings.pass_env)
+        self.assertEqual(settings.runtime_label, "kimi-code")
+        self.assertIn("KIMI_CODE_HOME", settings.pass_env)
+        self.assertIsInstance(settings.permission, BrowserPermission)
 
     def test_a_bad_block_fails_when_the_core_is_built(self):
         hermes = {"command": ["x"], "agent": "hermes", "agents": AGENT_BLOCKS}

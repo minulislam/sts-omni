@@ -1,0 +1,104 @@
+# MiniCPM-o 4.5 direct full-duplex sidecar. Run from the repository root.
+services:
+  minicpm-o-worker:
+    build:
+      context: ../..
+      dockerfile: docker/sidecars/Dockerfile.minicpm-o-gb10
+    image: sts-omni-minicpm-o-worker:47709a9
+    profiles:
+      - sts-omni
+    environment:
+      GPU_ID: "0"
+      BACKEND_PORT: "22500"
+      WORKER_PORT: "22400"
+      MODEL_PATH: /models/MiniCPM-o-4_5
+      GATEWAY_REGISTRY_URL: "http://minicpm-o:8007/internal/workers"
+      WORKER_ID: "minicpm-o-worker"
+      WORKER_ENDPOINT: "minicpm-o-worker:22400"
+      WORKER_GPU_GROUP: "gpu-0"
+    volumes:
+      - ${MODEL_HOST_PATH:?set MODEL_HOST_PATH to the host model dir}:/models/MiniCPM-o-4_5:ro
+      - ./config.json:/app/config.json:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${MINICPM_GPU_ID:-0}"]
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:22400/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 80
+      start_period: 120s
+    restart: unless-stopped
+
+  minicpm-o-speech-worker:
+    build:
+      context: ../..
+      dockerfile: docker/sidecars/Dockerfile.minicpm-o-gb10
+    image: sts-omni-minicpm-o-worker:47709a9
+    profiles:
+      - sts-omni
+    environment:
+      GPU_ID: "0"
+      BACKEND_PORT: "22500"
+      WORKER_PORT: "22400"
+      MODEL_PATH: /models/MiniCPM-o-4_5
+      GATEWAY_REGISTRY_URL: "http://minicpm-o:8007/internal/workers"
+      WORKER_ID: "minicpm-o-speech-worker"
+      WORKER_ENDPOINT: "minicpm-o-speech-worker:22400"
+      WORKER_GPU_GROUP: "gpu-0"
+    volumes:
+      - ${MODEL_HOST_PATH:?set MODEL_HOST_PATH to the host model dir}:/models/MiniCPM-o-4_5:ro
+      - ./config.json:/app/config.json:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${MINICPM_GPU_ID:-0}"]
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:22400/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 80
+      start_period: 120s
+    restart: unless-stopped
+
+  minicpm-o-gateway:
+    build:
+      context: ./source
+      dockerfile: docker/Dockerfile.gateway
+    image: sts-omni-minicpm-o-gateway:47709a9
+    profiles:
+      - sts-omni
+    command:
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8006"
+      - "--internal-port"
+      - "8007"
+      - "--http"
+    expose:
+      - "8006"
+      - "8007"
+    networks:
+      default:
+        aliases:
+          - minicpm-o
+    volumes:
+      - ./config.json:/app/config.json:ro
+    depends_on:
+      - minicpm-o-worker
+      - minicpm-o-speech-worker
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8006/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped

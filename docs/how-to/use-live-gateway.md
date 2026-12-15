@@ -13,6 +13,12 @@ The Live routes require a single example selection and one Uvicorn worker. `EXAM
 
 If you set a token, send `Authorization: Bearer <LIVE_API_TOKEN>` on every request, including WebSocket connections. The gateway checks browser origins against the request host. A token-free deployment accepts an IP address, `localhost`, or a name in [`allowed_hosts`](#server-settings).
 
+Native browser WebSockets cannot set an `Authorization` header. For same-origin browser apps such as `/sts-omni`, exchange the bearer token for a session cookie first.
+
+1. Send `POST /v1/live/browser-auth` with `Authorization: Bearer <LIVE_API_TOKEN>`.
+2. On HTTP 204, the gateway sets the `nva_live_session` cookie with `HttpOnly`, `SameSite=Strict`, and `Path=/v1/live` for 1 hour. It adds `Secure` when the request uses HTTPS.
+3. Send subsequent same-origin requests to `/v1/live/info`, `/v1/live/permissions`, and `WS /v1/live/sessions` with the cookie. Keep the bearer header on cross-origin or non-browser clients.
+
 ## Routes
 
 Use the route that matches your transport or app operation.
@@ -23,8 +29,11 @@ Use the route that matches your transport or app operation.
 | `POST /v1/live/sessions` | Start a WebRTC call by sending a Session Description Protocol (SDP) offer. |
 | `WS /v1/live/sessions/{id}/attach` | Send commands and observe new events from an active call on a sideband connection. |
 | `GET /v1/live/sessions/{id}/history` | Inspect the active call's frontend context and shared backend history. |
+| `POST /v1/live/browser-auth` | Exchange a bearer token for an HttpOnly same-origin session cookie. |
 | `GET /v1/live/info` | Discover settings, limits, prompt names, and supported backend model IDs in `backend_models`. |
 | `POST /v1/live/delegate` | Run a stateless backend round with the caller history and tools your app supplies. |
+| `GET /v1/live/permissions` | List pending agent tool permission requests in this process. |
+| `POST /v1/live/permissions/{id}` | Answer one pending permission request with an offered `option_id`. |
 
 ## Connect a Client
 
@@ -48,6 +57,8 @@ Check the gateway before opening a session. A successful info request confirms r
 
 ### WebSocket
 
+The primary WebSocket route works with both the default `cascade` frontend and the experimental `minicpm` frontend (selected by the `sts-omni` recipe or `frontend.adapter: minicpm`). When `minicpm` is active, you must use this route.
+
 Send `session.start` as the first JSON text message. The following example uses [Responses delegation](#delegation-modes). Replace the backend model with one from `GET /v1/live/info`.
 
 ```json
@@ -66,6 +77,8 @@ Send `session.start` as the first JSON text message. The following example uses 
 Wait for `session.started`, and then send base64 audio in the `audio` field of `session.input_audio.append`. Read base64 reply audio in the `delta` field of `session.output_audio.delta`. Set `session.audio.format` at startup to choose PCM at 16 or 24 kHz, or G.711 `audio/pcmu` or `audio/pcma` at 8 kHz. The default is 24 kHz PCM. Send `session.close` to end the call.
 
 ### WebRTC
+
+WebRTC requires the default `cascade` frontend adapter (`frontend.adapter: cascade`). The experimental `minicpm` frontend adapter used by `sts-omni` does not support WebRTC; use [WebSocket](#websocket) instead.
 
 Create a peer connection with an audio track and an event data channel. Send its SDP offer to `POST /v1/live/sessions`. Include the same `session` settings as for WebSocket, and let SDP negotiate audio.
 
@@ -142,6 +155,32 @@ Send `{"type": "response.create"}` after returning the complete batch. Shared re
 
 You can also queue a typed user message with `response.item.create` and submit it with `response.create`. With an open tool batch, typed input accompanying the complete batch goes to the job that owns it. Send late tool results as a separate outputs-only batch with their original `call_id` values. The Core can record them as outcome evidence for ended work. Read the [reserved work tool names](../../src/nemotron_voice_agent/pipecat/examples/frontend_backend_live/delegation_core/README.md#build-and-configure-the-core) before naming your own tools.
 
+### Review MiniCPM Transcripts
+
+When `frontend.adapter` is `minicpm`, the model's streamed text is treated as an untrusted transcript proposal. Only complete JSON objects of exactly `{"type": "user_transcript", "text": "..."}` with non-empty text and no extra keys are accepted. Partial output is never delegated.
+
+With `frontend.minicpm.require_transcript_review: true` (the default), the adapter emits two kinds of input transcript events before any delegation:
+
+- `session.input_transcript.delta` with `provisional: true` carries display-only text from an incomplete proposal. Do not execute it.
+- `session.input_transcript.completed` carries the complete `text` and its `proposal_id`. The adapter waits for your client instead of delegating.
+
+To submit reviewed or edited text, send a `user` message item and then create the response:
+
+```json
+{
+  "type": "response.item.create",
+  "item": {
+    "type": "message",
+    "role": "user",
+    "content": [{"type": "input_text", "text": "<reviewed instruction>"}]
+  }
+}
+```
+
+Then send `{"type": "response.create"}`. Set `frontend.minicpm.require_transcript_review: false` to delegate complete valid proposals automatically without waiting for client review.
+
+With `minicpm`, spoken replies are deterministic server-authored acknowledgement, progress, and completion phrases voiced through a separate MiniCPM-o chat session. The server never speaks raw agent output, code, diffs, file paths, logs, or secrets. Read full agent replies from `response.event` text deltas in your text interface.
+
 ### Resume a Dropped WebSocket Call
 
 A custom client can resume the same Responses-mode WebSocket call in server memory. To enable version 1 reconnect, send `reconnect: {"version": 1}` next to `session` in `session.start` and set `session.delegation.reconnect_grace_seconds` to a positive value up to 120 seconds. The default is 0 seconds. With custom prompts, include the [reconnect attachment template](configure-prompts.md#frontendbackend-live-prompt-catalog).
@@ -184,6 +223,16 @@ Send an append with a `content` string of up to 500 tokens. Set `delegation_id` 
 | `session.thinking.append` | Adds silent context and clears delayed acknowledgements. |
 | `session.commentary.append` | Gives the frontend something to say when the caller is idle. |
 
+## Browser Tool Permissions
+
+When `core.backend.harness.permission` is `browser` (the default in the shipped Kimi Code harness block, used by `sts-omni`), Agent Client Protocol (ACP) permission requests are held in memory by the single-user [`BrowserPermissionBroker`](../../src/nemotron_voice_agent/core/permission_broker.py). The broker never auto-approves a request.
+
+1. Poll `GET /v1/live/permissions` with the bearer header or browser session cookie. The response lists `requests`, each with `id`, `session_id`, `tool_call`, and `options` (`option_id` and `kind`).
+2. Show the `tool_call` and its offered options to the user. Send `POST /v1/live/permissions/{id}` with `{"option_id": "<offered option_id>"}`.
+3. The gateway returns HTTP 204 when the answer resolves the request. It returns HTTP 400 if `option_id` was not offered for that request, and HTTP 404 if the request is unknown or already expired.
+
+If the user does not answer within 120 seconds, the broker removes the request and answers the agent with `cancelled`, which denies the action. Set `core.backend.harness.permission: reject` to decline every permission request automatically without prompting the browser.
+
 ## Settings
 
 ### Session Settings
@@ -211,7 +260,7 @@ Set operator limits under `live.settings` in the `pipecat.examples.frontend-back
 
 - A speech service or frontend model that is still starting can return `server_error`. Retry after the service is ready.
 - WebSocket JSON events and WebRTC setup requests are capped at 1 MiB. Bad session settings return a structured error.
-- The frontend and backend keep bounded context. Configure the frontend with `frontend.cascade.memory.context_tokens` and the backend with `core.delegation.context_tokens`. [Tune Pipeline Performance](tune-pipeline-performance.md)
+- The frontend and backend keep bounded context. With the `cascade` frontend, configure the frontend with `frontend.cascade.memory.context_tokens`. Configure the backend with `core.delegation.context_tokens`. [Tune Pipeline Performance](tune-pipeline-performance.md)
 - Output transcripts follow audio. In per-sentence synthesis, the gateway records a sentence after synthesis completes and the transport accepts its audio. In stitched synthesis, it applies those checks to the full line.
 
 For route refusals, backend validation errors, or missing audio, refer to [Frontend/Backend Live Troubleshooting](../06-troubleshooting.md#frontendbackend-live).

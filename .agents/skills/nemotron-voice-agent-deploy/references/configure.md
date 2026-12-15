@@ -16,7 +16,7 @@ The `frontend-backend-live` entry also has the following blocks:
 
 - `live`: the Live API hooks `factory`, `describe`, and `core`, and the gateway's limits and lists under `live.settings`, such as `max_sessions` and `allowed_hosts`.
 - `config`: the Live example's own settings. Their defaults live in the example's settings models.
-  - `frontend`: the talker and the voice. `frontend.cascade.talker_style` names the style per `llm` services key: `json` by default, or `tools`.
+  - `frontend`: the talker and the voice. `frontend.cascade.talker_style` names the style per `llm` services key: `json` by default, or `tools`. The `sts-omni` profile sets `STS_OMNI_CLIENT=true`, which selects `frontend.minicpm` and the Kimi ACP harness for Live sessions without changing the ordinary registry defaults.
   - `core`: the delegation core. `core.backend.adapter` is `llm`, `llm-agent`, or `harness`. With `llm-agent` or `harness`, also set `core.delegation.result_format: speak_display`. The harness defaults to `protocol: acp`. Refer to `docs/how-to/connect-an-agent-harness.md`. The core's texts are the `agent_prompts.Core` entries of the example's `prompts.yaml`.
   - `ui_bot`: the UI bot's channel and its core, with `ui_bot.core` merged over `core`.
 

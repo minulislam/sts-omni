@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STS Omni Voice Coding Agent</title>
+  <link rel="stylesheet" href="/sts-omni/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">DGX Spark · MiniCPM-o 4.5 · Kimi Code</p>
+        <h1>Voice coding agent</h1>
+      </div>
+      <span id="state" class="state">Disconnected</span>
+    </header>
+
+    <section class="connection" aria-label="Connection settings">
+      <label for="token">Live gateway token</label>
+      <div class="row">
+        <input id="token" type="password" autocomplete="off" placeholder="LIVE_API_TOKEN">
+        <button id="connect" type="button">Connect voice</button>
+      </div>
+      <p class="hint">The token is exchanged for an HttpOnly session cookie. It is not stored by this page.</p>
+    </section>
+
+    <section class="conversation" aria-label="Conversation">
+      <div id="messages" role="log" aria-live="polite" aria-label="Agent conversation"></div>
+    </section>
+
+    <section id="permissions" class="permissions" aria-label="Pending agent approvals" hidden></section>
+
+    <section class="composer" aria-label="Instruction composer">
+      <label for="transcript">Review the transcript or type an instruction</label>
+      <textarea id="transcript" rows="4" placeholder="Speak while holding Talk, then review here before sending."></textarea>
+      <div class="controls">
+        <button id="talk" class="talk" type="button" disabled>Hold to talk</button>
+        <button id="send" class="primary" type="button">Send instruction</button>
+        <button id="stop" type="button" disabled>Stop speaking</button>
+        <button id="cancel" class="danger" type="button" disabled>Cancel task</button>
+      </div>
+      <p id="notice" class="hint">Only a reviewed instruction is sent to Kimi Code. Partial speech never executes tools.</p>
+    </section>
+  </main>
+  <script src="/sts-omni/app.js" type="module"></script>
+</body>
+</html>

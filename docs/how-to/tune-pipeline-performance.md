@@ -12,7 +12,7 @@ This section covers pipeline configurations for optimizing the performance and u
 
 By default the cascaded pipeline uses Pipecat's ML-based [**Smart Turn**](https://docs.pipecat.ai/api-reference/server/utilities/turn-detection/smart-turn-overview) detection to decide when the user has finished speaking, so the agent replies promptly without cutting the user off. [Silero VAD](https://docs.pipecat.ai/server/utilities/audio/silero-vad-analyzer) (`stop_secs=0.2`) detects the pause, and the Smart Turn model then judges whether the turn is actually complete. If the model still has not finalized after the Smart Turn silence fallback (default **1.0 s**, `SMART_TURN_STOP_SECS`), the turn completes anyway (fallback).
 
-> The [Frontend/Backend Live example](../../src/nemotron_voice_agent/pipecat/examples/frontend_backend_live/README.md#configuration) sets its own turn detection in `frontend.cascade.speech` of its settings, the `config` block of its `examples_registry.yaml` entry: `vad_start_seconds` (0.12 s of speech marks the caller as speaking and starts their turn while the bot is silent), `vad_stop_seconds`, `turn_silence_seconds`, and `interrupt_min_words` (the words that start the caller's turn while the bot speaks). The variables in this section do not apply to it. For how its turns start and end, refer to [Turns and Interruptions](../../src/nemotron_voice_agent/pipecat/examples/frontend_backend_live/README.md#turns-and-interruptions).
+> With the `cascade` frontend (used by the repository UI bot), the [Frontend/Backend Live example](../../src/nemotron_voice_agent/pipecat/examples/frontend_backend_live/README.md#configuration) sets its own turn detection in `frontend.cascade.speech` of its settings, the `config` block of its `examples_registry.yaml` entry: `vad_start_seconds` (0.12 s of speech marks the caller as speaking and starts their turn while the bot is silent), `vad_stop_seconds`, `turn_silence_seconds`, and `interrupt_min_words` (the words that start the caller's turn while the bot speaks). The variables in this section do not apply to it. For how its turns start and end, refer to [Turns and Interruptions](../../src/nemotron_voice_agent/pipecat/examples/frontend_backend_live/README.md#turns-and-interruptions).
 
 ### How It Works
 
@@ -52,7 +52,7 @@ The [Omni examples](../../src/nemotron_voice_agent/pipecat/examples/omni_assista
 
 `CHAT_HISTORY_RECENT_TURNS` controls when the Pipecat Generic and Multilingual assistants attempt to summarize older conversation history. It does not set a hard context or token limit. The Omni examples do not use this setting.
 
-For Frontend/Backend Live, set the talker's token budget with `frontend.cascade.memory.context_tokens` and the backend's budget with `core.delegation.context_tokens` in the example's `config` block. Refer to [Live Gateway Errors and Limits](use-live-gateway.md#errors-and-limits).
+For Frontend/Backend Live with the `cascade` frontend, set the talker's token budget with `frontend.cascade.memory.context_tokens` and the backend's budget with `core.delegation.context_tokens` in the example's `config` block. Refer to [Live Gateway Errors and Limits](use-live-gateway.md#errors-and-limits).
 
 ### Configuration
 

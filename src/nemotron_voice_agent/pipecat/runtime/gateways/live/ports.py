@@ -30,7 +30,7 @@ class SessionPort(Protocol):
         """Return whether the session is active."""
 
     async def emit(self, kind: str, **fields: Any) -> None:
-        """Send a server event: only ``session.input_transcript.delta`` and ``session.output_transcript.delta``."""
+        """Send a server event: input/output transcript deltas or a completed input transcript proposal."""
 
     async def advance_input_clock(self, ms: int) -> None:
         """Record that the caller's audio reached ``ms``; the adapter calls it as it consumes caller audio."""

@@ -11,6 +11,9 @@ __pycache__/
 venv/
 .venv/
 .certs/
+deploy/minicpm-o/source/
+deploy/minicpm-o/certs/
+deploy/minicpm-o/data/
 
 # Local models. Keep the speech bind-mount point tracked so `docker compose up`
 # does not create models/nemo-speech as root when the path is missing.

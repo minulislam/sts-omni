@@ -9,11 +9,13 @@ import asyncio
 import json
 from collections.abc import Awaitable, Callable
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from loguru import logger
 from pydantic import ValidationError
 
+from nemotron_voice_agent.core.permission_broker import BROWSER_PERMISSIONS
 from nemotron_voice_agent.pipecat.runtime.gateways.live.gateway import LiveGateway
+from nemotron_voice_agent.pipecat.runtime.gateways.live.gateway.security import LIVE_COOKIE
 from nemotron_voice_agent.pipecat.runtime.gateways.live.protocol import LIVE_VOICES, BackendConfig, ProtocolError
 from nemotron_voice_agent.pipecat.runtime.gateways.live.protocol.config import (
     DEFAULT_RECONNECT_GRACE_SECONDS,
@@ -92,6 +94,43 @@ async def run_round(gateway: LiveGateway, request: dict) -> dict:
 def add_extras(app: FastAPI, gateway: LiveGateway, describe: Describe | None = None) -> None:
     """Add ``GET /v1/live/info`` and ``POST /v1/live/delegate`` to ``app``, behind ``gateway``'s security."""
     running = 0
+
+    @app.get("/v1/live/permissions")
+    async def permissions(request: Request) -> dict:
+        """List this single-user process's pending agent permission requests."""
+        gateway.authorize(request)
+        return {"requests": BROWSER_PERMISSIONS.pending()}
+
+    @app.post("/v1/live/permissions/{request_id}", status_code=204)
+    async def answer_permission(request: Request, request_id: str) -> Response:
+        """Answer one request with an option ID that its agent actually offered."""
+        data = await gateway.body(request)
+        option_id = data.get("option_id")
+        if not isinstance(option_id, str):
+            raise HTTPException(400, "option_id must be a string")
+        try:
+            BROWSER_PERMISSIONS.answer(request_id, option_id)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return Response(status_code=204)
+
+    @app.post("/v1/live/browser-auth", status_code=204)
+    async def browser_auth(request: Request) -> Response:
+        """Exchange the bearer header for a same-origin HttpOnly cookie usable by native browser WebSockets."""
+        gateway.authorize(request)
+        response = Response(status_code=204)
+        response.set_cookie(
+            LIVE_COOKIE,
+            gateway.settings.api_token,
+            max_age=3600,
+            path="/v1/live",
+            secure=request.url.scheme == "https",
+            httponly=True,
+            samesite="strict",
+        )
+        return response
 
     @app.get("/v1/live/info")
     async def info(request: Request) -> dict:

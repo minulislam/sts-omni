@@ -25,7 +25,6 @@ from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core
 from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core.items import message_text
 from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core.tables import pick
 from nemotron_voice_agent.pipecat.examples.frontend_backend_live.factory import (
-    adapter_block,
     backend_defaults,
     core_client,
     endpoint_lookup,
@@ -88,7 +87,7 @@ def bot_root() -> BotRoot:
     # Refuse an unknown frontend.adapter.
     pick(frontend_adapters(), config.frontend.adapter, "frontend adapter")
     core = ui_bot_core(config)
-    cascade = LiveConfig.model_validate(with_display_label(adapter_block(config), core))
+    cascade = LiveConfig.model_validate(with_display_label(config.frontend.blocks["cascade"], core))
     return BotRoot(cascade, core, config.ui_bot.channel, ExampleCatalog.read())
 
 

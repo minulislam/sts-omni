@@ -15,13 +15,17 @@ from nemotron_voice_agent.pipecat.runtime.gateways.live.gateway.settings import 
 
 MAX_BODY_BYTES = 2**20
 LOCAL_NAMES = frozenset({"localhost"})
+LIVE_COOKIE = "nva_live_session"
 
 
 def authorize(settings: LiveSettings, connection) -> None:
     """Check the bearer token (when configured), reject cross-site browser origins, then check the host name."""
     if settings.api_token:
         authorization = connection.headers.get("authorization", "")
-        if not hmac.compare_digest(authorization.encode(), ("Bearer " + settings.api_token).encode()):
+        cookie = connection.cookies.get(LIVE_COOKIE, "")
+        header_valid = hmac.compare_digest(authorization.encode(), ("Bearer " + settings.api_token).encode())
+        cookie_valid = bool(cookie) and hmac.compare_digest(cookie.encode(), settings.api_token.encode())
+        if not header_valid and not cookie_valid:
             raise HTTPException(401, "Invalid live bearer token")
     origin = connection.headers.get("origin")
     host = connection.headers.get("host")

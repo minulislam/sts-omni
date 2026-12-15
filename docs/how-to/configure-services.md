@@ -133,7 +133,7 @@ A setting's default comes from, in order: the example's `settings` for that slot
 
 NIM and vLLM name the budget differently (`reasoning_budget` and `thinking_token_budget`), so each serving engine has its own profile. When NVIDIA Cloud needs a different profile than the self-hosted endpoint, set `settings` inside the entry's `nvcf` block. For example, the Bolt E4B entry uses `nemotron-bolt-4b` for its NIM and vLLM endpoints, which read `thinking_token_budget`, and `nvcf: {settings: nemotron-bolt-4b-nvcf}` for NVIDIA Cloud, which reads `reasoning_budget`. Keys that start with `x-` are shared YAML anchors, not profiles. Supported types are `bool`, `int`, `float`, and `enum`.
 
-The Frontend/Backend Live backend LLM uses the `thinker-llm` slot. It reads the same `llm` entries as the talker through `categories`, and the registry sets its defaults:
+With the default `llm` backend adapter or `llm-agent`, the Frontend/Backend Live backend LLM uses the `thinker-llm` slot. (The `harness` backend selected by `sts-omni` runs the model configured in Kimi Code instead.) The slot reads the same `llm` entries as the talker through `categories`, and the registry sets its defaults:
 
 ```yaml
 pipecat:

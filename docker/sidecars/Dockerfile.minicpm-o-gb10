@@ -1,0 +1,35 @@
+# syntax=docker/dockerfile:1
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/app \
+    TORCHINDUCTOR_CACHE_DIR=/app/torch_compile_cache
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ffmpeg \
+        libsndfile1 \
+        curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install \
+        --index-url https://download.pytorch.org/whl/cu130 \
+        torch==2.10.0 torchaudio==2.10.0
+
+COPY deploy/minicpm-o/source/requirements.txt .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install "minicpmo-utils[all]==1.0.5" \
+    && grep -vE '^[[:space:]]*minicpmo-utils(\[all\])?>=' requirements.txt > /tmp/requirements-worker.txt \
+    && pip install -r /tmp/requirements-worker.txt \
+    && rm -rf /tmp/requirements-worker.txt
+
+COPY deploy/minicpm-o/source/ .
+
+RUN chmod +x docker/entrypoint-worker-backend.sh \
+    && mkdir -p /app/data /app/tmp /app/torch_compile_cache
+
+EXPOSE 22500 22400
+ENTRYPOINT ["docker/entrypoint-worker-backend.sh"]

@@ -21,6 +21,7 @@ from fastapi.testclient import TestClient
 from loguru import logger
 from starlette.websockets import WebSocketDisconnect
 
+from nemotron_voice_agent.core.permission_broker import BROWSER_PERMISSIONS
 from nemotron_voice_agent.pipecat.examples.frontend_backend_live.adapter.connection import LivePeer
 from nemotron_voice_agent.pipecat.runtime.gateways.live.gateway import LiveGateway, LiveSettings
 from nemotron_voice_agent.pipecat.runtime.gateways.live.gateway.webrtc import create_webrtc_session, expire_unconnected
@@ -374,6 +375,32 @@ class SecurityTests(unittest.TestCase):
                             self.assertEqual(reply.status_code, 401)
             self.assertEqual(client.get("/v1/live/info", headers=bearer).status_code, 200)
             self.assertEqual(client.post(DELEGATE, json={"input": INPUT}, headers=bearer).status_code, 200)
+
+    def test_browser_cookie_exchange_authenticates_without_a_websocket_header(self):
+        app, _, _ = make_app(LiveSettings(api_token="s3cret"))
+        with TestClient(app) as client:
+            self.assertEqual(client.post("/v1/live/browser-auth").status_code, 401)
+            reply = client.post("/v1/live/browser-auth", headers={"Authorization": "Bearer s3cret"})
+            self.assertEqual(reply.status_code, 204)
+            cookie = reply.headers["set-cookie"]
+            self.assertIn("HttpOnly", cookie)
+            self.assertIn("SameSite=strict", cookie)
+            self.assertNotIn("s3cret", reply.text)
+            self.assertEqual(client.get("/v1/live/info").status_code, 200)
+
+    def test_browser_answers_only_an_offered_permission_option(self):
+        app, _, _ = make_app(LiveSettings(api_token="s3cret"))
+        pending = BROWSER_PERMISSIONS.offer("session-1", {"title": "Edit app.py"}, [("allow", "allow_once")])
+        self.addCleanup(BROWSER_PERMISSIONS.requests.pop, pending.id, None)
+        with TestClient(app) as client:
+            client.post("/v1/live/browser-auth", headers={"Authorization": "Bearer s3cret"})
+            listed = client.get("/v1/live/permissions")
+            self.assertEqual(listed.status_code, 200)
+            self.assertEqual(listed.json()["requests"][0]["tool_call"]["title"], "Edit app.py")
+            path = f"/v1/live/permissions/{pending.id}"
+            self.assertEqual(client.post(path, json={"option_id": "not-offered"}).status_code, 400)
+            self.assertEqual(client.post(path, json={"option_id": "allow"}).status_code, 204)
+            self.assertEqual(pending.future.result(), "allow")
 
     def test_cross_site_origins_and_unknown_host_names_are_refused(self):
         app, _, engines = make_app()

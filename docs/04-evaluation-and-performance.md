@@ -30,6 +30,8 @@ The historical four-B200 benchmark used one GPU for Nemotron ASR Streaming Engli
 
 To run these latency/scaling benchmarks yourself, see [Run Scaling & Performance Tests](how-to/run-scaling-perf-tests.md). For production targets and tuning guidance, refer to [Best Practices](05-best-practices.md) and [Tune Pipeline Performance](how-to/tune-pipeline-performance.md).
 
+These reference results cover the cascaded Nemotron pipeline. This repository does not publish latency or accuracy benchmarks for the experimental `sts-omni` recipe (MiniCPM-o 4.5 with Kimi Code). Its GB10 worker image uses `torch` and `torchaudio` 2.10.0 from the CUDA 13.0 (`cu130`) wheel index, and real-time support on DGX Spark (GB10) remains unverified pending actual hardware benchmarking.
+
 ---
 
 ## Accuracy: BigBench Audio Benchmarking

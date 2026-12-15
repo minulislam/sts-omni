@@ -53,7 +53,9 @@ if TYPE_CHECKING:
     from nemotron_voice_agent.pipecat.shared.delegation_contract import SettleCallerTurn
 
 COMMAND_WAIT_FOR_START_SECONDS = 30
-ADAPTER_EVENTS = frozenset({"session.input_transcript.delta", "session.output_transcript.delta"})
+ADAPTER_EVENTS = frozenset(
+    {"session.input_transcript.delta", "session.input_transcript.completed", "session.output_transcript.delta"}
+)
 DELEGATION_EVENTS = frozenset({"session.delegation.created", "response.event"})
 RETAINED_INPUTS = frozenset(
     {

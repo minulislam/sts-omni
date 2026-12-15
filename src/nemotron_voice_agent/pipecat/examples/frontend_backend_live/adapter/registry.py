@@ -9,8 +9,9 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 from nemotron_voice_agent.pipecat.examples.frontend_backend_live.adapter.adapter import CascadeAdapter
+from nemotron_voice_agent.pipecat.examples.frontend_backend_live.adapter.minicpm import MiniCpmAdapter
 
 if TYPE_CHECKING:
     from nemotron_voice_agent.pipecat.examples.frontend_backend_live.adapter.contract import FrontendAdapterClass
 
-FRONTEND_ADAPTERS: Mapping[str, FrontendAdapterClass] = {"cascade": CascadeAdapter}
+FRONTEND_ADAPTERS: Mapping[str, FrontendAdapterClass] = {"cascade": CascadeAdapter, "minicpm": MiniCpmAdapter}

@@ -26,6 +26,7 @@ Every app service except the `*-dynamo` ones sets `SERVICE_RECIPE`. `server` and
 | `frontend-backend-live` | `frontend-backend-live` | None |
 | `frontend-backend-live/server` | `frontend-backend-live-server` | `nvidia-llm`, `nemotron-35-super-vl`, `nemotron-asr-streaming-english`, `magpie-multilingual-tts-service` |
 | `frontend-backend-live/single-gpu` | `frontend-backend-live-single-gpu` | `nvidia-llm-vllm-lightning-frontend-backend`, `nemo-speech-asr-frontend-backend` (ASR, network alias `nemo-speech-asr`), `nemo-speech-tts` (TTS, network alias `nemo-speech`) |
+| `sts-omni` | `sts-omni` | `minicpm-o-gateway`, `minicpm-o-worker`, `minicpm-o-speech-worker`. Experimental direct MiniCPM-o 4.5 + Kimi Code ACP. Requires `LIVE_API_TOKEN` and `MODEL_HOST_PATH`; `MINICPM_GPU_ID` defaults to `0`. Two workers share that GPU for concurrent transcription and speech. GB10 support is unverified. |
 
 `NVIDIA_API_KEY` is required for cloud-only, `*/server`, and `generic-assistant/server-perf`. `HF_TOKEN` is required for `*/single-gpu`. NVIDIA Cloud entries appear only when `NVIDIA_API_KEY` is set. Host-native `uv run` leaves `SERVICE_RECIPE` unset and picks the section whose sidecars are reachable.
 

@@ -41,6 +41,7 @@ from nemotron_voice_agent.pipecat.examples.frontend_backend_live.prompts import 
 from nemotron_voice_agent.pipecat.runtime import tracing  # noqa: F401
 from nemotron_voice_agent.pipecat.runtime.gateways.live.ports import SessionParts
 from nemotron_voice_agent.pipecat.runtime.gateways.live.protocol import ProtocolError, SessionConfig
+from nemotron_voice_agent.pipecat.runtime.utils import parse_env_bool
 from nemotron_voice_agent.pipecat.shared.delegation_contract import ModelEndpoint as CoreEndpoint
 
 if TYPE_CHECKING:
@@ -86,8 +87,12 @@ class Root:
 
 
 def example_config() -> ExampleConfig:
-    """Return the example's settings: the validated ``config`` block of its ``examples_registry.yaml`` entry."""
-    return ExampleConfig.model_validate(examples_registry.example_config(EXAMPLE_KEY))
+    """Return the validated registry settings, with the direct STS Omni profile's explicit adapter selection."""
+    data = examples_registry.example_config(EXAMPLE_KEY)
+    if parse_env_bool("STS_OMNI_CLIENT"):
+        data["frontend"]["adapter"] = "minicpm"
+        data["core"]["backend"]["adapter"] = "harness"
+    return ExampleConfig.model_validate(data)
 
 
 def core_settings(data: Mapping[str, Any]) -> CoreSettings:

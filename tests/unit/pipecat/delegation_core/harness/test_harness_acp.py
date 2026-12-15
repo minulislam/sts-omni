@@ -26,6 +26,8 @@ from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core
     HermesAgent,
 )
 from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core.backend.harness.permissions import (
+    BrowserPermission,
+    BrowserPermissionBroker,
     Reject,
 )
 from nemotron_voice_agent.pipecat.examples.frontend_backend_live.delegation_core.backend.harness.protocol import (
@@ -307,10 +309,14 @@ class Replay:
 
 
 class ClientTests(unittest.IsolatedAsyncioTestCase):
-    async def open_client(self, replay, agent=None):
+    async def open_client(self, replay, agent=None, permission=None):
         self.replay, self.mailbox = replay, asyncio.Queue()
         self.client = AcpClient(
-            replay, agent or hermes(), permission=Reject(), start_timeout_seconds=5, stop_grace_seconds=5
+            replay,
+            agent or hermes(),
+            permission=permission or Reject(),
+            start_timeout_seconds=5,
+            stop_grace_seconds=5,
         )
         self.addAsyncCleanup(self.client.close)
         await self.client.open()
@@ -464,6 +470,22 @@ class ClientTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(
                     (receipt.scope, receipt.confirmed, receipt.workspace_safe), ("connection", True, False)
                 )
+
+    async def test_a_browser_permission_answer_reaches_the_agent(self):
+        broker = BrowserPermissionBroker(timeout_seconds=5)
+        replay = Replay("pong", ask_permission=True)
+        await self.open_client(replay, permission=BrowserPermission(broker))
+        session = await self.client.new_session(Path("/work/w1"), SERVER, self.mailbox)
+        session.prompt("Edit the file")
+        await until(lambda: broker.pending())
+        pending = broker.pending()[0]
+        self.assertEqual(pending["tool_call"]["title"], "rm")
+        broker.answer(pending["id"], "allow-1")
+        await until(lambda: replay.permission_answer is not None)
+        self.assertEqual(
+            replay.permission_answer,
+            {"outcome": {"outcome": "selected", "optionId": "allow-1"}},
+        )
 
     async def test_a_cancel_goes_only_to_a_running_turn(self):
         session = await self.connect(Replay("cancel_then_prompt", answered=False, ask_permission=True))

@@ -58,7 +58,12 @@ from tests.unit.pipecat.delegation_core.helpers import CORE_SETTINGS, TEXTS
 
 # The shipped prompts and agent blocks: the prompts have no default, and neither has Hermes's command guard.
 PROMPTS = dict(CORE_SETTINGS.backend.blocks["harness"]["prompts"])
-AGENT_BLOCKS = {name: dict(block) for name, block in CORE_SETTINGS.backend.blocks["harness"]["agents"].items()}
+AGENT_BLOCKS = {
+    name: dict(block)
+    for name, block in CORE_SETTINGS.backend.blocks["harness"]
+    .get("agents", {"hermes": {"command_guard": "Request: "}})
+    .items()
+}
 WIRE = Path(__file__).parent / "fixtures" / "hermes_wire.json"
 
 
