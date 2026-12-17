@@ -45,6 +45,8 @@ class MiniCpmSettings(StrictSettings):
     request_timeout_seconds: Seconds = 10.0
     max_transcript_chars: int = Field(default=16_000, ge=128, le=64_000)
     require_transcript_review: bool = True
+    display_label: str = "MiniCPM-o"
+    client_tool_timeout_seconds: Seconds = 60.0
 
     @field_validator("base_url")
     @classmethod

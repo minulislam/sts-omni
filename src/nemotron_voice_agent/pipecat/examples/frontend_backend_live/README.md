@@ -64,7 +64,17 @@ For a [host-native run](../../../../../docs/01-getting-started.md#optional-local
 
 ### Run the STS Omni Voice Coding Recipe
 
-The `sts-omni` Compose recipe runs four services: `minicpm-o-worker`, `minicpm-o-speech-worker`, `minicpm-o-gateway` (network alias `minicpm-o`, internal port `8006` only), and `sts-omni` (the Pipecat server with the `/sts-omni` browser client and the Kimi Code CLI). The two workers let the full-duplex transcription session and chat-mode speech session run concurrently; both load the model on the selected GPU, so actual unified-memory use must be benchmarked. This recipe is experimental and is not production-ready. Real-time support on DGX Spark (GB10) is unverified and pending actual hardware benchmarking. The GB10 worker image ([`Dockerfile.minicpm-o-gb10`](../../../../../docker/sidecars/Dockerfile.minicpm-o-gb10)) installs `torch` and `torchaudio` 2.10.0 from the CUDA 13.0 (`cu130`) wheel index.
+The `sts-omni` Compose recipe runs four services: `minicpm-o-worker`, `minicpm-o-speech-worker`, `minicpm-o-gateway` (network alias `minicpm-o`, internal port `8006` only), and `sts-omni` (the Pipecat server with the `/sts-omni` browser client and the Kimi Code CLI). The two workers let the full-duplex transcription session and chat-mode speech session run concurrently; both load the model on the selected GPU, so actual unified-memory use must be benchmarked. This recipe is experimental and is not production-ready. The recipe builds and runs on an NVIDIA DGX Spark (GB10); measured results are in [Evaluation and Performance](../../../../../docs/04-evaluation-and-performance.md).
+
+The GB10 worker image ([`Dockerfile.minicpm-o-gb10`](../../../../../docker/sidecars/Dockerfile.minicpm-o-gb10)) installs `torch` 2.10.0, `torchaudio` 2.10.0, and `torchcodec` 0.10.0 from the CUDA 13.0 (`cu130`) wheel index, plus `nvidia-npp` 13.3.0.6, and it sets `LD_LIBRARY_PATH=/usr/local/lib/python3.12/site-packages/nvidia/cu13/lib` so the bundled CUDA 13 libraries resolve on aarch64. The image also builds Decord 0.6.0 from the pinned `v0.6.0` source because no compatible ARM64 wheel exists; the build applies two FFmpeg 5 compatibility patches (`#include <libavcodec/bsf.h>` in `ffmpeg_common.h` and `const AVCodec *dec` in `video_reader.cc`) and compiles Decord without CUDA.
+
+The following limitations remain on DGX Spark (GB10):
+
+- A WebSocket session starts, but Kimi Code delegation fails with `Authentication required` because no Kimi provider is configured in this environment. Provision Kimi Code authentication before running coding tasks.
+- The disconnected text-only `POST /v1/live/delegate` route returns HTTP 502 in this profile. Its default one-shot LLM adapter targets `nemotron-35-super-vl-vllm`, which the `sts-omni` recipe does not deploy.
+- Turn-based non-streaming TTS fails with `has_audio=False` and a tensor-size mismatch; full-duplex realtime audio works.
+- `minicpmo-utils` 1.0.5 requires `librosa` 0.9.0 while the app installs `librosa` 1.0.1; imports and current inference still work.
+- PyTorch warns that GB10 compute capability 12.1 exceeds its listed 8.0-12.0 support range; CUDA inference works despite the warning.
 
 You need an NVIDIA GPU host with Docker Compose 2.24.4 or newer, the NVIDIA Container Toolkit, and a local copy of the MiniCPM-o 4.5 model weights. The recipe requires `LIVE_API_TOKEN` and `MODEL_HOST_PATH`. It does not require `NVIDIA_API_KEY`, `HF_TOKEN`, or an NGC registry login. MiniCPM-o gateway and worker images build from the `OpenBMB/MiniCPM-o-Demo` source pinned at commit `47709a9210dfd71afa76c058e017fc8c4db5c8d2` in `deploy/minicpm-o/source/`, which Git ignores. The mounted [`deploy/minicpm-o/config.json`](../../../../../deploy/minicpm-o/config.json) disables official MiniCPM session recording.
 
@@ -135,6 +145,8 @@ The `frontend.minicpm` block accepts the following keys, validated by [`MiniCpmS
 | `require_transcript_review` | `true` | Require the client to submit reviewed text with `response.item.create` and `response.create` before delegating. Set `false` to delegate complete valid proposals automatically. |
 | `request_timeout_seconds` | `10.0` | Timeout in seconds for endpoint requests. |
 | `max_transcript_chars` | `16000` | Maximum size in characters of an incomplete transcript buffer, from `128` to `64000`. Larger incomplete output is rejected. |
+
+The shared factory also supplies `display_label` and `client_tool_timeout_seconds` from `core.delegation`. `MiniCpmSettings` accepts these fields for compatibility with the other frontend adapters; configure them under `core.delegation`, not `frontend.minicpm`.
 
 The `minicpm` adapter treats streamed model output as untrusted transcript proposals. Only complete, valid JSON objects of exactly `{"type": "user_transcript", "text": "..."}` with non-empty text and no extra keys are accepted. Invalid, empty, or oversized proposals are rejected, and partial output is never delegated.
 

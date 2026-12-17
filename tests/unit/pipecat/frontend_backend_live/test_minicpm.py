@@ -74,6 +74,19 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(settings.websocket_url("chat"), "ws://minicpm-o:8000/v1/realtime?mode=chat")
         self.assertNotIn("api_key", settings.describe())
 
+    def test_shared_factory_settings_are_accepted(self):
+        settings = MiniCpmSettings.parse(
+            {
+                "base_url": "http://minicpm-o:8006",
+                "display_label": "delegation_core",
+                "client_tool_timeout_seconds": 60.0,
+            },
+            pick=None,
+            message_text=None,
+        )
+        self.assertEqual(settings.display_label, "delegation_core")
+        self.assertEqual(settings.client_tool_timeout_seconds, 60.0)
+
     def test_non_http_and_unknown_settings_are_refused(self):
         for block in (
             {"base_url": "ws://minicpm-o:8000", "model": "model"},
